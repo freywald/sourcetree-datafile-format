@@ -384,6 +384,66 @@ get_entry_index_by_keyvalue() {
 	return 1
 }
 
+get_sources_list_keys_for() {
+    local search_key="$1"
+    local search_value="$2"
+    local -n out="$3"
+    local url pos_info start len i
+    local metadata_value raw key value
+    local -A bag=()
+    local found=false
+
+    out=()
+
+    for url in "${!metadata_positions[@]}"; do
+        bag=()
+        pos_info="${metadata_positions[$url]}"
+        start="${pos_info%%:*}"
+        len="${pos_info#*:}"
+
+        for ((i = 0; i < len; i++)); do
+            metadata_value="${sources_metadata[start + i]}"
+            raw="${metadata_value#*:}"
+
+            if [[ "$raw" == *=* ]]; then
+                key="${raw%%=*}"
+                value="${raw#*=}"
+                key="${key#"${key%%[![:space:]]*}"}"
+                key="${key%"${key##*[![:space:]]}"}"
+                value="${value#"${value%%[![:space:]]*}"}"
+                value="${value%"${value##*[![:space:]]}"}"
+                [[ -n "$key" ]] || continue
+
+                if [[ "$value" == "$search_value" ]]; then
+               		bag["$key"]="$value"
+                else
+                	bag["$key"]="$value"
+                fi
+#            else
+#                raw="${raw#"${raw%%[![:space:]]*}"}"
+#                raw="${raw%"${raw##*[![:space:]]}"}"
+#                [[ -n "$raw" ]] || continue
+#                if [[ -z "${bag[_text]-}" ]]; then
+#                    bag[_text]="$raw"
+#                else
+#                    bag[_text]="${bag[_text]}"$'\n'"$raw"
+#                fi
+            fi
+        done
+
+        if [[ "${bag[$search_key]-}" == "$search_value" ]]; then
+            found=true
+            for key in "${!bag[@]}"; do
+                out["$key"]="${bag[$key]}"
+            done
+
+            break
+        fi
+    done
+
+    $found
+}
+
 set_metadata() {
 	local key_name="$1"
 	local value="$2"
