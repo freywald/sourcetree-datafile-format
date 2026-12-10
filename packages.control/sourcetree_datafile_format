@@ -3,7 +3,7 @@
 function sourcetree_datafile_format_setup() {
 	__info "setting up sourcetree_datafile_format"
 
-	cd "$__sourcetree_datafile_format_library_path/"
+	cd "$__sourcetree_datafile_format_package_path/"
 
 	echo "$PWD"
 
