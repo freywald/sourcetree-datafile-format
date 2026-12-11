@@ -3,8 +3,6 @@
 # ex10dead-style Markdown Bibliography
 #
 
-source -- "Build/libraries/build-base" || exit 1
-
 bibliography_language=""
 
 verify_tree() {
